@@ -4,43 +4,71 @@ title: `signatures`
 description: Signatures
 ---
 
-A **signature** expresses a new type in your spec. Usually they will be concepts. TK The follow are all signatures:
+A **signature** expresses a new type in your spec. It can be anything you want. Here are some example signatures:
 
-Time
-State
-File
-Person
-Hotel
-Account
-Animal
-Msg
-Node
-Joke
-Pair
+* Time
+* State
+* File
+* Person
+* Msg
+* Joke
+* Pair
 
-atoms
-
-Take the following spec:
+Each model will have some number of each signature, called **atoms**. Take the following spec:
 
 ```alloy
 sig A {}
 ```
 
-[image of a set of atoms]
+The following would be a valid model:
+
+![image of a set of atoms](https://user-images.githubusercontent.com/2660212/66501659-65273c00-ea89-11e9-9a0a-0b7f516b0085.png)
+
+Here we have two atoms `A$1` and `A$0`. Both count as instances of the `A` signature. See [[visualizer]] for more on how to read the visualizations.
 
 Usually we care about the relationships between the parts of our systems. We don't just care that there are people and accounts, we care which people have which accounts. We do this by adding **relations** inside of the signature body.
+
+```alloy
+sig Registration {
+  owner: Person,
+  car: Car
+}
+```
+
+This defines a new `Registration` type, where each Registration has an `owner`, which is a Person, and a `car`, which is a Car. The comma is required.
+
+<!--
+Generating spec:
+
+sig Person {}
+
+sig Car {}
+
+sig Registration {
+  owner: Person,
+  car: Car
+}
+
+run {
+one Car
+#Person = 2
+Registration.owner = Person
+}
+
+-->
+
+![image](https://user-images.githubusercontent.com/2660212/66501951-fe565280-ea89-11e9-867c-f77b4dc4e27a.png)
+
+#### Tip
+
+Extra comments are ignored. So you can write `Registration` instead like this:
+
 ```alloy
 sig Registration {
   , owner: Person
   , car: Car
 }
 ```
-
-This defines a new `Registration` type, where each Registration has an `owner`, which is a Person, and a `car`, which is a Car.
-
-[image]
-
-..note: The first comma is optional.
 
 ## Relations
 
