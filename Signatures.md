@@ -1,8 +1,8 @@
----
-layout: page
-title: `signatures`
-description: Signatures
----
+layout | page
+-------|-------
+title  | `signatures`
+description | Signatures
+
 
 A **signature** expresses a new type in your spec. It can be anything you want. Here are some example signatures:
 
@@ -29,6 +29,9 @@ Here we have two atoms `A$1` and `A$0`. Both count as instances of the `A` signa
 Usually we care about the relationships between the parts of our systems. We don't just care that there are people and accounts, we care which people have which accounts. We do this by adding **relations** inside of the signature body.
 
 ```alloy
+sig Person {}
+sig Car {}
+
 sig Registration {
   owner: Person,
   car: Car
@@ -39,15 +42,6 @@ This defines a new `Registration` type, where each Registration has an `owner`, 
 
 <!--
 Generating spec:
-
-sig Person {}
-
-sig Car {}
-
-sig Registration {
-  owner: Person,
-  car: Car
-}
 
 run {
 one Car
@@ -84,7 +78,9 @@ sig Node {
 }
 ```
 
-[image]
+![image](https://user-images.githubusercontent.com/2660212/66502894-c819d280-ea8b-11e9-8598-97baaddda1c5.png)
+
+Alloy can generate models where a relation points to the same atom. For this reason we often want to add contraints to our model, such as [[facts]] or [predicates]].
 
 ### Multiplicity
 
@@ -95,6 +91,8 @@ Each relation has a **multiplicity**, which represents how many atoms it can inc
 The default. `r: one A` states that there is _exactly one_ A in the set. [look at how DJ defines it]
 
 ```alloy
+sig Key {}
+
 sig Lock {
   , key: one Key
 }
@@ -102,9 +100,9 @@ sig Lock {
 
 This says that every lock has exactly one Key. This does _not_ guarantee a 1-1 correspondence! Two locks can share the same key. 
 
-[picture of example]
+![image](https://user-images.githubusercontent.com/2660212/66503056-1929c680-ea8c-11e9-897d-c9feaa49c120.png)
 
-If no multiplicity is listed, it's assumed to be `one`.
+If no multiplicity is listed, Alloy assumes to be `one`. So the above relation can also be written as `key: Key`.
 
 #### lone
 
@@ -118,7 +116,8 @@ sig Directory {
 
 This says that every directory either has one parent, _or_ is a root directory. 
 
-[pic]
+![image](https://user-images.githubusercontent.com/2660212/66503196-63ab4300-ea8c-11e9-916c-15684c25f358.png)
+
 
 #### set
 
@@ -131,19 +130,33 @@ sig Region {
 }
 ```
 
-[pic]
+<!--
+let many[Sig] {	some Sig not one Sig }
+
+run {
+many[User]
+many[Region]
+Region.servers = User
+one servers.User
+-->
+
+![image](https://user-images.githubusercontent.com/2660212/66503559-298e7100-ea8d-11e9-8efa-e486006ac151.png)
+
 
 #### some
 
 `r: some A` states that there is _at least one_  A in the relation.
-TK
+
+TODO EXAMPLE
 
 #### [advanced] seq
 
-NOTE
-----
+TODO
 
-each relation in the body of a signature actually represents a [relation type](). If we have
+
+#### NOTE
+
+each relation in the body of a signature actually represents a [[relation]] type. If we have
 
 sig A {r: B}
 
@@ -158,11 +171,11 @@ In addition to having multiplicity relationships, we can put multiplicities on t
 
 ```alloy
 one sig Foo {}
-some sig Foo {}
+some sig Bar {}
 //etc
 ```
 
-By default, signatures have multiplicity `set`, and there may be zero or more in the model.
+By default, signatures have multiplicity `set`, and there may be zero or more in the model. By making the signature `one`, every model will have exactly one atom of that signature. By writing `some`, there will be at least one. By writing `lone`, there will be zero or one.
 
 ## Subtypes [what's this called]
 
@@ -181,7 +194,7 @@ sig American in Person {}
 sig Israeli in Person {}
 ```
 
-In this case, any Person can also be an American, an Israeli, both, or neither.
+In this case, any Person can also be an American, an Israeli, both, or neither. [I really don't like this example. TODO change it to something better]
 
 #### extends
 
@@ -202,7 +215,7 @@ In this case, any Pet can also be Dog, a Cat, or neither, but not both. Any Pet,
 
 [img]
 
-If you make a signature `abstract`, then it cannot be unextended.
+If you make a signature `abstract`, then all instances of the signature will be extensions, and there will be no signatures that are still the base.
 
 ```alloy
 abstract sig Pet {}
@@ -214,13 +227,16 @@ sig Cat extends Pet {}
 
 Here any Pet **must** be either a Dog or a Cat. They still may or may not be old.
 
-.. warning:: If there is nothing extending an abstract signature, the abstract is ignored.
-[Warning] Thing about abstract sigs downcasting
+#### Warning 
 
-..tip:: Named values
+If there is nothing extending an abstract signature, the abstract is ignored.
+
+EXAMPLE
+
+##### Tip: Named values
   The model visualizer names atoms like `Atom$0`, `Atom$1`, etc. This can sometimes be hard
 
-#### [Advanced] +
+#### Advanced: +
 
 ### Use in Relationships
 
