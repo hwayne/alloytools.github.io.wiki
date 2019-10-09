@@ -1,0 +1,243 @@
+---
+layout: page
+title: `signatures`
+description: Signatures
+---
+
+A **signature** expresses a new type in your spec. Usually they will be concepts. TK The follow are all signatures:
+
+Time
+State
+File
+Person
+Hotel
+Account
+Animal
+Msg
+Node
+Joke
+Pair
+
+atoms
+
+Take the following spec:
+
+```alloy
+sig A {}
+```
+
+[image of a set of atoms]
+
+Usually we care about the relationships between the parts of our systems. We don't just care that there are people and accounts, we care which people have which accounts. We do this by adding **relations** inside of the signature body.
+```alloy
+sig Registration {
+  , owner: Person
+  , car: Car
+}
+```
+
+This defines a new `Registration` type, where each Registration has an `owner`, which is a Person, and a `car`, which is a Car.
+
+[image]
+
+..note: The first comma is optional.
+
+## Relations
+
+The body of a signature is a list of **relations**, which show how the signatures are connected to each other.
+
+Relations are separated by a comma. The list can also start and end with a comma. Standard convention is to prefix every relation with a comma.
+
+Relations _can_ refer to the same signature. This is valid:
+
+```alloy
+sig Node {
+  , edge: set Node
+}
+```
+
+[image]
+
+### Multiplicity
+
+Each relation has a **multiplicity**, which represents how many atoms it can include. If you do not include a multiplicity, it's assumed to be `one`.
+
+#### one
+
+The default. `r: one A` states that there is _exactly one_ A in the set. [look at how DJ defines it]
+
+```alloy
+sig Lock {
+  , key: one Key
+}
+```
+
+This says that every lock has exactly one Key. This does _not_ guarantee a 1-1 correspondence! Two locks can share the same key. 
+
+[picture of example]
+
+If no multiplicity is listed, it's assumed to be `one`.
+
+#### lone
+
+`r: lone A` states that _either_ there is one A in the set, _or_ that the set is empty. You can also think of it as "optional".
+
+```alloy
+sig Directory {
+  , parent: lone Directory
+}
+```
+
+This says that every directory either has one parent, _or_ is a root directory. 
+
+[pic]
+
+#### set
+
+`r: set A` states that there can be any number of A in the relation.
+
+```alloy
+sig User {}
+sig Region {
+  servers: set User
+}
+```
+
+[pic]
+
+#### some
+
+`r: some A` states that there is _at least one_  A in the relation.
+TK
+
+#### [advanced] seq
+
+NOTE
+----
+
+each relation in the body of a signature actually represents a [relation type](). If we have
+
+sig A {r: B}
+
+Then `r` is set of relations in `A -> B`. The
+
+### [Advanced] higher-arity relations
+..requires: relations, logic
+
+## Multiplicity
+
+In addition to having multiplicity relationships, we can put multiplicities on the signatures themselves.
+
+```alloy
+one sig Foo {}
+some sig Foo {}
+//etc
+```
+
+By default, signatures have multiplicity `set`, and there may be zero or more in the model.
+
+## Subtypes [what's this called]
+
+..requires:: signatures
+
+We can make some signatures subtypes of other signatures.
+
+#### in
+
+Writing `sig Child in Parent` creates an _inclusive_ subtype: any Parent atoms may or may not also be a Child.
+
+```alloy
+sig Person {}
+
+sig American in Person {}
+sig Israeli in Person {}
+```
+
+In this case, any Person can also be an American, an Israeli, both, or neither.
+
+#### extends
+
+Writing `sig Child extends Parent` creates a subtype, as with `in`. Unlike `in`, though, any Parent atom can only match up to _one_ extension. They may still match any `in` subtypes.
+
+
+
+```alloy
+sig Pet {}
+sig OldPet in Pet {}
+
+sig Dog extends Pet {}
+sig Cat extends Pet {}
+```
+
+TK use messages instead
+In this case, any Pet can also be Dog, a Cat, or neither, but not both. Any Pet, including Dogs and Cats, may or may not be old.
+
+[img]
+
+If you make a signature `abstract`, then it cannot be unextended.
+
+```alloy
+abstract sig Pet {}
+sig OldPet in Pet {}
+
+sig Dog extends Pet {}
+sig Cat extends Pet {}
+```
+
+Here any Pet **must** be either a Dog or a Cat. They still may or may not be old.
+
+.. warning:: If there is nothing extending an abstract signature, the abstract is ignored.
+[Warning] Thing about abstract sigs downcasting
+
+..tip:: Named values
+  The model visualizer names atoms like `Atom$0`, `Atom$1`, etc. This can sometimes be hard
+
+#### [Advanced] +
+
+### Use in Relationships
+
+All subtypes are also their parent type. So if we have
+
+```alloy
+sig B {}
+sig C in B {}
+
+sig A {
+ , b: B
+ , c: C
+}
+
+```
+
+Then `b` can map `A -> C`, but `c` **cannot** map `A -> B`.
+
+### Child Relations
+
+Children automatically inherit all of their Parent properties, _and also_ can define their own properties. We can have:
+
+```alloy
+// better example? TK
+sig A {
+  , a: A
+}
+
+sig B in A {
+  , c: C
+}
+```
+
+Then all `A` atoms will have the `a` property, while all `B` atoms will have both an `a` property and a `c` property.
+
+[ADVANCED] This also applies to implicit facts. If A has an implicit fact, it automatically applies to B.
+
+[Is it possible to _redefine_ a relation?]
+
+## Enums
+
+Enums are a special signature.
+
+```alloy
+enum Time {Morning, Noon, Night}
+```
+
+[TIP]
