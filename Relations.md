@@ -97,7 +97,16 @@ In our case with Users and Groups, `belongs_to.~belongs_to` maps every User to e
 
 ## [A] []
 
-TODO
+`rel[elem]` is equivalent to writing `elem.(rel)`. It has a lower precedence than the `.` operator, which makes it useful for [[higher-arity relations]]. If we have
+
+```
+sig Train {
+   route: Route -> Phase
+}
+```
+We could get the phase for route `R` with `T.route[R]`. It is also useful when joining multiple relationships, as we can write `a.b[c]` instead of `c.(a.b)`.
+
+[TODO make this example less domain-knowledgy]
 
 ## Additional Operators
 
@@ -133,28 +142,40 @@ sig Node {
 }
 ```
 
-[TODO]
+`N.edge` is the set of all nodes that `N` connects to. `N.edge.edge` is the set of all nodes that an edge of `N` connects to. `N.edge.edge.edge` is the set of all nodes that are an edge of an edge of N, ad infinitum. If we want every node that connected to `N`, this is called the transitive closure and is written as `N.^edge`.
 
-**Note:** Transitive closure can be combined with any other operators used to make a relationship. `U1.^(belongs_to.~belongs_to)` is the set of people that share a group with `U1`, or share a group with people who share a group with `U1`, ad infinitum.
+`^` does _not_ include the original atom unless it's transitively reachable! In the above example, `N in N.^edge` iff the graph has a cycle containing `N`. If we want to also include `N`, use `N.*edge` instead.
+
+`^` operates on the relationship, so `^edge` is also itself a relationship and can be manipulated like any other. We can write both `~^edge` and `~^edge`. It also works on arbitrary relationships. `U1.^(belongs_to.~belongs_to)` is the set of people that share a group with `U1`, or share a group with people who share a group with `U1`, ad infinitum.
+
+**WARNING:** by itself `*edge` will include `iden`! `*edge = ^edge + iden`. For best results only use `*` immediately before joining the closure with another set.
 
 ## [A] Advanced Operators
 
 ###  `<:` and `:>`
 
-`<:` is _domain restriction_. `Set <: rel` is the relation that removes all of the 
+`<:` is _domain restriction_. `Set <: rel` is all of the elements in `rel` that **start** with an element in `Set`. `:>` is the _range restriction_, and works similarly: `rel :> Set` is all the elements of `rel` that **end** with an element in Set.
 
-TODO FINISH Booooored
+[TODO an example of why we care about this]
 
 ### `++`
 
 `rel1 ++ rel2` is the union of the two relations, with one exception: any shared relationships are _overwritten_. [TODO I have no idea how to describe this.]
 
+Formally speaking, we have
+
+```alloy
+rel1 ++ rel2 = rel1 - (univ <: rel2) + rel2
+```
+Some examples of `++`:
 ```alloy
 (A -> B + A -> C) ++ (A -> A) = (A -> A)
 (A -> B + A -> C) ++ (A -> A + A -> C) = (A -> A + A -> C)
 (A -> B + A -> C) ++ (C -> A) = (A -> B + A -> C + C -> A)
 (A -> B + B -> C) ++ (A -> A) = (A -> A + B -> C)
 ```
+
+It's mostly useful for modelling [[Time]].
 
 ### [A] Sets
     none
