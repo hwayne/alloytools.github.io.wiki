@@ -70,6 +70,8 @@ U1.belongs_to = G1
 
 **TIP:** In this case, `User` is the set of all users and `Group` is the set of all groups. If we want to see every group mapped to by `belongs_to`, we could write `User.belongs_to`.
 
+`univ.rel` is the domain of `rel`, and `rel.univ` is the range of `rel`.
+
 ### `rel.Set`
 
 Writing `rel.Set` is equivalent to writing `Set.~rel`.
@@ -95,7 +97,7 @@ rel1.rel2 = {
 
 In our case with Users and Groups, `belongs_to.~belongs_to` maps every User to every other user that shares a group.
 
-## [A] []
+### [A] []
 
 `rel[elem]` is equivalent to writing `elem.(rel)`. It has a lower precedence than the `.` operator, which makes it useful for [[higher-arity relations]]. If we have
 
@@ -107,8 +109,15 @@ sig Train {
 We could get the phase for route `R` with `T.route[R]`. It is also useful when joining multiple relationships, as we can write `a.b[c]` instead of `c.(a.b)`.
 
 [TODO make this example less domain-knowledgy]
+## iden
+
+`iden` is the relationship mapping every element to itself. If we have an element `A` in our model, then `A -> A in iden`. 
+
+An example of iden's usefulness: if we want to say that `rel` doesn't have any cycles, we can say `no iden & ^rel`.
 
 ## Additional Operators
+
+**NOTE:** [note sure where to put this] you cannot use `~`, `^`, or `*` with higher-arity relations.
 
 ### `~rel`
 
@@ -131,6 +140,9 @@ Set1 -> Set2 = {
 ```
 
 As with other operators, keep in mind that a standalone atom is the set containing that atom. So we can write `A -> (X + Y)` to get `{A -> X, A -> Y}`.
+
+**TIP:** `univ -> univ` is the set of all possible relations in your model.
+
 
 ### `^` and `*`
 
@@ -165,7 +177,7 @@ sig Node {
 Formally speaking, we have
 
 ```alloy
-rel1 ++ rel2 = rel1 - (univ <: rel2) + rel2
+rel1 ++ rel2 = rel1 - (univ.rel2 <: rel2) + rel2
 ```
 Some examples of `++`:
 ```alloy
@@ -177,12 +189,3 @@ Some examples of `++`:
 
 It's mostly useful for modelling [[Time]].
 
-### [A] Sets
-    none
-      `none` is just the empty set. Saying `no Set` is the same as saying `Set = none`.
-    univ
-      `univ` is the set of _all_ elements in the model. It can be used like any other set in a dot operation. So given a relationship `rel`, `rel.univ` is the [domain] of `rel`, and `univ.rel` is the [range] of `rel`. EXAMPLE TK
-      [tip] `univ -> univ` is the set of all possible relations in your model.
-    iden
-      `iden` is the relationship mapping every element to itself. If we have an element `A` in our model, then `A -> A in iden`. 
-      An example of iden's usefulness: if we want to say that `rel` doesn't have any cycles, we can say `no iden & ^rel`.
