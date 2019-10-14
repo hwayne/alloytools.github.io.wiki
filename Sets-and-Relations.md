@@ -1,8 +1,66 @@
 _note:_ This is documentation, not tutorial.
 
+# Sets
+
+A set is a collection of unique, unordered elements. All Alloy expressions use sets of atoms and [[relations]]. All elements of a set must have the same arity, but can otherwise freely mix types of elements.
+
+Adding a signature automatically defines the set of all atoms in that signature. Given
+
+```alloy
+sig Teacher {}
+sig Student {
+  teacher: Teacher
+}
+```
+
+Then the spec recognizes `Student` as the set of all atoms of type `Student`, and likewise with the `Teacher` signature and the `teacher` relationship.
+
+Everything in Alloy is a set. If `S1` is a `Student` atom, then `S1` is the set containing just `S1` as an element.
+
+There are also two special sets:
+
+* `none` is just the empty set. Saying `no Set` is the same as saying `Set = none`. See [[expressions]].
+* `univ` is the set of all atoms in the model. In this example, `univ = Student + Teacher`.
+
+**NOTE:** By default, the analyzer also generates a set of integers for each model, which will appear in `univ`. This can almost always be ignored in specifications (but see `#` below).
+
+## Set Operators
+
+Set operators can be used to construct new sets from existing ones, for use in expressions and predicates.
+
+* `S1 + S2` is the set of all elements in either `S1` or `S2` (set union).
+* `S1 - S2` is the set of all elements in `S1` but not `S2` (set difference).
+* `S1 & S2` is the set of all elements in both `S1` and `S2` (set intersection).
+
+``` alloy
+S1 = {A, B}
+S2 = {B, C}
+
+S1 + S2 = {A, B, C}
+S1 - S2 = {A}
+S1 & S2 = {B}
+```
+
+### `#`
+
+`#S` is the number of elements in `S` **with respect to the model's definition of `Int`**. By default, an Alloy model will only use numbers between `-8` and `7`. This means that if `S` has 10 elements in it, then `#S` will overflow. When looking for examples or counterexamples, the analyzer will treat all overflows as being false. This makes it 'fail-safe'. In the evaluator, it will wrap the overflowed number.
+
+
+[TODO move this explanation to the dedicated numbers section]
+
+
+## [A] Set Comprehensions
+
+TODO
+
+## [A] Numbers
+
+Alloy has limited support for numbers.
+
 # Relations
 
 Given the following spec
+
 
 ```
 sig Group {}
@@ -68,9 +126,7 @@ U1.belongs_to = G1
 (U1 + U2).belongs_to = {G1, G2}
 ```
 
-**TIP:** In this case, `User` is the set of all users and `Group` is the set of all groups. If we want to see every group mapped to by `belongs_to`, we could write `User.belongs_to`.
-
-`univ.rel` is the domain of `rel`, and `rel.univ` is the range of `rel`.
+**Tip:** In this case, we can find all groups in the relation with `User.belongs_to`. However, some relations may mix different types of atoms. In that case `univ.rel` is the domain of `rel`, and `rel.univ` is the range of `rel`.
 
 ### `rel.Set`
 
