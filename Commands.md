@@ -29,7 +29,8 @@ run all_self_loop
 ```
 The analyzer will title the command as the predicate.
 
-[screenshot]
+![image](https://user-images.githubusercontent.com/2660212/67243759-ee415a00-f41d-11e9-881f-2fde6a88eb2c.png)
+
 
 ### `run {constraint}`
 
@@ -142,7 +143,7 @@ run {#Seedling = 2} for 4 Plant
 
 ## [A] Configuring the Analyzer
 
-The analyzer converts the model into a [SAT]() expression to solve. Some of the options are configurable. By default you should not need to change any of these- most performance issues are better solved by improving the spec itself. The following all affect the runtime of the analyzer. All of these are under the "Options" toolbar of the IDE:
+The analyzer converts the model into a SAT [TODO LINK] expression to solve. Some of the options are configurable. By default you should not need to change any of these- most performance issues are better solved by improving the spec itself. The following all affect the runtime of the analyzer. All of these are under the "Options" toolbar of the IDE:
 
 * **Allow Warnings:** When "no", the analyzer will halt if the model has any warnings. Warnings usually, but not always, correspond to errors in the spec.
 * **Maximum Memory:** How much RAM the analyzer is allowed to use when solving.
@@ -152,9 +153,10 @@ The analyzer converts the model into a [SAT]() expression to solve. Some of the 
 * **Recursion Depth:** see below
 * **Record the Kodkod input/output:** when `true`, the Kodkod output for the run can be seen by clicking the _Predicate_ link in the output.
 
-[pic]
+![image](https://user-images.githubusercontent.com/2660212/67243672-b803da80-f41d-11e9-8ad3-96bc670d5a5a.png)
 
-* **Prevent Overflows:** If an [arithmatic] operation would overflow the model, the spec is treated as false.
+
+* **Prevent Overflows:** If an [arithmatic] operation would overflow the model, the predicate is treated as false.
 
 ### [A] Skolem Depth
 
