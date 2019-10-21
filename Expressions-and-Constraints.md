@@ -4,7 +4,7 @@
 
 Expressions are anything that returns a number, boolean, or set. Boolean expressions are also called [[constraints]].
 
-Information about relational expressions are found in the [[sets]] and [[relations]] chapters. There are two additional constructs that
+Information about relational expressions are found in the [[sets|Sets-and-Relations#sets]] and [[relations|Sets-and-Relations#relations]] chapters. There are two additional constructs that can be used with both boolean and relational expressions.
 
 [todo link to integer expressions].
 
