@@ -287,3 +287,5 @@ enum Time {Morning, Noon, Night}
 ```
 
 [TIP]
+
+TODO integer relations
