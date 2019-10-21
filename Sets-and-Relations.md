@@ -41,21 +41,48 @@ S1 - S2 = {A}
 S1 & S2 = {B}
 ```
 
-### `#`
-
-`#S` is the number of elements in `S` **with respect to the model's definition of `Int`**. By default, an Alloy model will only use numbers between `-8` and `7`. This means that if `S` has 10 elements in it, then `#S` will overflow. When looking for examples or counterexamples, the analyzer will treat all overflows as being false. This makes it 'fail-safe'. In the evaluator, it will wrap the overflowed number.
-
-
-[TODO move this explanation to the dedicated numbers section]
 
 
 ## [A] Set Comprehensions
 
 TODO
 
-## [A] Numbers
+## [A] Integers
 
-Alloy has limited support for numbers.
+Alloy has limited support for integers. To enforce bounded models, the numberical range is finite. By default, Alloy uses models with 4-bit signed integers: all integers between `-8` and `7`. If an arithmatic operation would cause this to overflow, then the predicate is automatically declared false. See TODO for more information. In the [[evaluator]], however, it will wrap the overflowed number. 
+
+**TIP:** The numerical range can be changed by placing a [[scope]] on `Int`. The number of the scope is the number of bits in the signed integers. For example, if the scope is `5 Int`, the model will have all integers between `-16` and `15`.
+
+All arithmatic operators are over the given model's numeric range. To avoid conflict with set and relation operators, the arithmetic operators are written as [[functions]]:
+
+```alloy
+add[1, 2]
+sub[1, 2]
+mul[1, 2]
+div[3, 2] -- integer divison, drop remainder
+rem[1, 2] -- remainder
+```
+
+You can use receiver syntax for this, and write `add[1, 2]` as `1.add[2]`. There are also the following comparison predicates:
+
+```alloy
+1 =< 2
+1 < 2
+1 > 2
+1 >= 2
+1 != 2
+1 = 2
+```
+
+As there are no corresponding symbols for elements to overload, these operators are written as infixes.
+
+**WARNING:** Sets of integers have non-intuitive properties and should be used with care.
+
+### `#`
+
+`#S` is the number of elements in `S`.
+
+### [A, A] Sets of numbers
 
 # Relations
 
