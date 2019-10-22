@@ -55,9 +55,7 @@ Registration.owner = Person
 
 ![image](https://user-images.githubusercontent.com/2660212/66501951-fe565280-ea89-11e9-867c-f77b4dc4e27a.png)
 
-#### Tip
-
-Extra comments are ignored. So you can write `Registration` instead like this:
+**TIP**: Extra commas are ignored. So you can write `Registration` instead like this:
 
 ```alloy
 sig Registration {
@@ -116,7 +114,7 @@ sig Directory {
 }
 ```
 
-This says that every directory either has one parent, _or_ is a root directory. 
+This says that every directory either has one parent, _or_ it does not have a parent (it's a root directory). 
 
 ![image](https://user-images.githubusercontent.com/2660212/66503196-63ab4300-ea8c-11e9-916c-15684c25f358.png)
 
@@ -162,12 +160,15 @@ each relation in the body of a signature actually represents a [[relation]] type
 
 sig A {r: B}
 
-Then `r` is set of relations in `A -> B`. The
+Then `r` is set of relations in `A -> B`. See [[sets-and-relations]] for more information.
 
-### [Advanced] higher-arity relations
+Different signatures _may_ have relationships with the same name as long as the relationship is not [[ambiguous|child-relations]].
+
+### [A] disjunct relations
+### [A] higher-arity relations
 ..requires: relations, logic
 
-## Multiplicity
+## [A] Multiplicity
 
 In addition to having multiplicity relationships, we can put multiplicities on the signatures themselves.
 
@@ -185,22 +186,22 @@ By default, signatures have multiplicity `set`, and there may be zero or more in
 
 We can make some signatures subtypes of other signatures.
 
-#### in
+### in
 
-Writing `sig Child in Parent` creates an _inclusive_ subtype: any Parent atoms may or may not also be a Child.
+Writing `sig Child in Parent` creates an _inclusive_ subtype: any Parent atoms may or may not also be a Child. This is also called a "subset subtype". [I think this is supposed to be intentionally weird.]
 
 ```alloy
 sig Person {}
 
-sig American in Person {}
-sig Israeli in Person {}
+sig Director in Person {}
+sig Actor in Person {}
 ```
 
-In this case, any Person can also be an American, an Israeli, both, or neither. [I really don't like this example. TODO change it to something better]
+In this case, any Person can also be a Director, an Actor, both, or neither. [I really don't like this example. TODO change it to something better]
 
-#### extends
+### extends
 
-Writing `sig Child extends Parent` creates a subtype, as with `in`. Unlike `in`, though, any Parent atom can only match up to _one_ extension. They may still match any `in` subtypes.
+Writing `sig Child extends Parent` creates a subtype, as with `in`. Unlike `in`, though, any Parent atom can only match up to _one_ extension. They may still belong to subset types, via `in` relations.
 
 
 
@@ -212,8 +213,7 @@ sig Dog extends Pet {}
 sig Cat extends Pet {}
 ```
 
-TK use messages instead
-In this case, any Pet can also be Dog, a Cat, or neither, but not both. Any Pet, including Dogs and Cats, may or may not be old.
+In this case, any Pet can also be Dog, a Cat, or neither, but not both. Any Pet, including Dogs and Cats, may or may not be old. [I don't like this example very much]
 
 [img]
 
@@ -229,18 +229,15 @@ sig Cat extends Pet {}
 
 Here any Pet **must** be either a Dog or a Cat. They still may or may not be old.
 
-#### Warning 
+**WARNING:** If there is nothing extending an abstract signature, the abstract is ignored.
 
-If there is nothing extending an abstract signature, the abstract is ignored.
 
-EXAMPLE
-
-##### Tip: Named values
+##### Tip: Named values [MOVE THIS TO VISUALIZER SECTION??]
   The model visualizer names atoms like `Atom$0`, `Atom$1`, etc. This can sometimes be hard
 
-#### Advanced: +
+#### [A] +
 
-### Use in Relationships
+### Subtypes and Relationships
 
 All subtypes are also their parent type. So if we have
 
@@ -274,9 +271,36 @@ sig B in A {
 
 Then all `A` atoms will have the `a` property, while all `B` atoms will have both an `a` property and a `c` property.
 
-[ADVANCED] This also applies to implicit facts. If A has an implicit fact, it automatically applies to B.
+**NOTE:** This also applies to implicit facts. If A has an implicit fact, it automatically applies to B.
 
-[Is it possible to _redefine_ a relation?]
+It is not possible redefine a relationship. 
+
+<!-- find some way to use these:
+sig A {
+
+}
+
+sig B extends A {
+  , a: B
+}
+
+sig C extends A {
+  , a: B
+}
+
+...
+
+sig B in A {
+  , a: B
+}
+
+sig C in A {
+  , a: B
+}
+
+
+
+-->
 
 ## Enums
 

@@ -27,15 +27,25 @@ In the context of the `let` expression `x + y = (A + B) + (C + D)`. `let` is mos
 
 If writing a boolean expression, you may use a [[{}]] instead of `|`.
 
-`let` bindings are not recursive.
+`let` bindings are not recursive. [Explain what this means]
 
 **WARNING:** As with [[predicate]] parameters, `let` can shadow a global value.
 
 # Constraints
 
-## Bar expressions
 ## Paragraph expressions
 
 In the context of a constraint
 Constraints can be placed in 
 [Where expressions can appear]
+
+## Bar expressions
+
+A bar expression is one of the form:
+
+```
+  some x: Set | 
+    expr
+```
+
+In this context, the expression is true iff `expr` is true.
