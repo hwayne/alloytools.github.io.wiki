@@ -165,10 +165,59 @@ Then `r` is set of relations in `A -> B`. See [[sets-and-relations]] for more in
 Different signatures _may_ have relationships with the same name as long as the relationship is not [[ambiguous|child-relations]].
 
 ### [A] disjunct relations
-### [A] higher-arity relations
+### [A] Multirelations
 ..requires: relations, logic
 
-## [A] Multiplicity
+[[TODO replace all instances of higher-arity relation as "multirelations"]]
+Signatures can have [[multirelations]] as relations:
+
+```alloy
+sig Door {}
+sig Card {}
+
+sig Person {
+  access: Card -> Door
+}
+```
+
+In this case `access` is a ternary relationship, where each element of `access` is a relation of form `Person -> Card -> Door`.
+
+Multirelations have a special kind of multiplicity:
+
+```alloy
+r: A m -> n B
+```
+
+This says that each member of `A` is mapped to `n` elements of B, and `m` elements of `A` map to each element of B. If not specified, the multiplicities are assumed to be `set`.
+
+As an aide, use the following table:
+
+ m | n | Meaning
+---|---|---------
+set | set | No restrictions
+set | some | Each A used at least once
+set | one | Each A is mapped to exactly one B (total function)
+set | lone | Each A is mapped to at most one B  (partial function)
+some | set | Each B mapped to at least once
+some | some | Every A mapped from and every B mapped to
+some | one | Each A used exactly once, each B used at least once
+some | lone | Each A used at most once, each B used at least once
+one | set | Each B used exactly once, no other restrictions (one A can map to two B atoms)
+one | some | Each B used exactly once, each A used at least once
+one | one | Only satisfiable if #A = #B, bijection
+one | lone | At most #A arrows, exactly #B arrows, each A used at most once
+lone | set | Each B used at most once
+lone | some | Each A used at least once and each B used at most once [explain more]
+lone | one | Each A used exactly once, each B used at most once
+lone | lone | Each A used at most once, each B used at most once
+
+Not all multiplicities will have valid models. For example,
+
+```
+TODO 
+```
+
+## [A] Signature Multiplicity
 
 In addition to having multiplicity relationships, we can put multiplicities on the signatures themselves.
 
