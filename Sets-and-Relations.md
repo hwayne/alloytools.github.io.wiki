@@ -43,9 +43,15 @@ S1 & S2 = {B}
 
 
 
-## [A] Set Comprehensions
+### [A] Set Comprehensions
 
-TODO
+Set comprehensions are written as 
+
+```alloy
+{x: Set1, y: Set2, ... | F}
+```
+
+Set comprehensions can be used anywhere a set or set expression is valid.
 
 ## [A] Integers
 
@@ -272,3 +278,5 @@ Some examples of `++`:
 
 It's mostly useful for modelling [[Time]].
 
+
+[[TODO set comprehensions go here]]

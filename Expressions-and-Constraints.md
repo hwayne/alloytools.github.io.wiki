@@ -199,3 +199,5 @@ For case (1) we can still select the same element for `x` and `y`; however, the 
 [TODO warn about `one` and `lone`]
 
 #### Relational Quantifiers
+
+TODO
