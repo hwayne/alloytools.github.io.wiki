@@ -41,8 +41,6 @@ S1 - S2 = {A}
 S1 & S2 = {B}
 ```
 
-
-
 ### [A] Set Comprehensions
 
 Set comprehensions are written as 
@@ -90,6 +88,20 @@ As there are no corresponding symbols for elements to overload, these operators 
 
 ### [A, A] Sets of numbers
 
+For set operations, a set of numbers are treated as a set. For arithmetic operations, however, a set of numbers is first summed before applying the operator. This is equivalent to using the `sum[]` function
+
+
+
+```
+(1 + 2) >= 3 -- true
+(1 + 2) <= 3 -- true 
+(1 + 2) = 3  -- false
+(1 + 2).plus[0] = 3 -- true
+(1 + 1).plus[0] = 2 -- false
+```
+
+
+
 # Relations
 
 Given the following spec
@@ -117,7 +129,7 @@ Relations do _not_ need to be 1-1: here two users map to `G1` and one user maps 
 <!--
 abstract sig Group {}
 abstract sig User {
-	belongs_to: set Group
+    belongs_to: set Group
 }
 
 one sig U1, U2 extends User {}
@@ -148,11 +160,11 @@ Relations in Alloy are first class objects, and can be manipulated and used in e
 
 ## The . Operator
 
-The dot (.) operator is the most common relationship operator, and has several different uses. The dot operator is left-associative: `a.b.c` is parsed as `(a.b).c`, not `a.(b.c)` [TODO CONFIRM]
+The dot (.) operator is the most common relationship operator, and has several different uses. The dot operator is left-binding: `a.b.c` is parsed as `(a.b).c`, not `a.(b.c)`.
 
 ### `Set.rel`
 
-Return every element that elements in `Set` map to, via `rel`. [probably should mention somewhere that a single element is just the set of itself]
+Return every element that elements in `Set` map to, via `rel`. [TODO probably should mention somewhere that a single element is just the set of itself]
 
 ```
 U1.belongs_to = G1
@@ -172,7 +184,7 @@ G1.~belongs_to = {U1, U2}
 
 ### `rel1.rel2`
 
-We can use the dot operator with two relations. It returns the inner product of the two relations [explain this better]. For example, given
+We can use the dot operator with two relations. It returns the inner product of the two relations [TODO explain this better]. For example, given
 
 ```alloy
 rel1 = {A -> B,         B -> A}
@@ -198,6 +210,7 @@ sig Train {
 We could get the phase for route `R` with `T.route[R]`. It is also useful when joining multiple relationships, as we can write `a.b[c]` instead of `c.(a.b)`.
 
 [TODO make this example less domain-knowledgy]
+
 ## iden
 
 `iden` is the relationship mapping every element to itself. If we have an element `A` in our model, then `A -> A in iden`. 
@@ -232,7 +245,6 @@ As with other operators, keep in mind that a standalone atom is the set containi
 
 **TIP:** `univ -> univ` is the set of all possible relations in your model.
 
-
 ### `^` and `*`
 
 These are the _transitive closure_ relationships. Take the following example:
@@ -253,15 +265,17 @@ sig Node {
 
 ## [A] Advanced Operators
 
-###  `<:` and `:>`
+
+
+### `<:` and `:>`
 
 `<:` is _domain restriction_. `Set <: rel` is all of the elements in `rel` that **start** with an element in `Set`. `:>` is the _range restriction_, and works similarly: `rel :> Set` is all the elements of `rel` that **end** with an element in Set.
 
-[TODO an example of why we care about this]
+This is mostly useful for directly manipulating relations. For example, given a set S, we can map every element to itself by doing `S <: iden`.
 
 ### `++`
 
-`rel1 ++ rel2` is the union of the two relations, with one exception: any shared relationships are _overwritten_. [TODO I have no idea how to describe this.]
+`rel1 ++ rel2` is the union of the two relations, with one exception: any shared relationships are _overwritten_. Think of it like merging two dictionaries.
 
 Formally speaking, we have
 
@@ -278,5 +292,13 @@ Some examples of `++`:
 
 It's mostly useful for modelling [[Time]].
 
+### [A] Set Comprehensions
 
-[[TODO set comprehensions go here]]
+Set comprehensions are written as 
+
+```alloy
+{x: Set1, y: Set2, ... | F}
+```
+
+Set comprehensions can be used anywhere a set or set expression is valid.
+

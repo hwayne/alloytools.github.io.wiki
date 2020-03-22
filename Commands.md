@@ -14,7 +14,7 @@ Find examples where `pred` is true. If no examples match, the analyzer will sugg
 
 ```alloy
 sig Node {
-	edge: set Node
+    edge: set Node
 }
 
 pred self_loop[n: Node] {
@@ -30,7 +30,6 @@ run all_self_loop
 The analyzer will title the command as the predicate.
 
 ![image](https://user-images.githubusercontent.com/2660212/67243759-ee415a00-f41d-11e9-881f-2fde6a88eb2c.png)
-
 
 ### `run {constraint}`
 
@@ -56,7 +55,7 @@ Unlike with `run` commands, `check` uses **assertions**:
 
 ```alloy
 assert no_self_loops {
-	no n: Node | self_loop[n]
+    no n: Node | self_loop[n]
 }
 
 check no_self_loops
@@ -69,7 +68,6 @@ You can also call `check` with an ad-hoc constraint:
 ```alloy
 check {no n: Node | self_loop[n]}
 ```
-
 
 ## Scopes
 
@@ -108,7 +106,6 @@ sig A {
 
 run {#rel = 2}
 ```
-
 
 ### [A] Scopes on Subtypes
 
@@ -166,24 +163,24 @@ TODO figure out who knows this. From [here](http://alloytools.org/quickguide/gui
 
 but that doesn't explain it in a way that's useful for most readers
 
+[We might just leave it out of this version]
+
 ### [A] Recursion Depth
 
-[TODO add this also to the section on functions]
-
-Predicates and functions are normally not recursive- the may not call themselves. The following is an invalid predicate:
+Predicates and functions are normally not recursive- they may not call themselves. The following is an invalid predicate:
 
 ```alloy
 sig Node {
-	edge: set Node
+    edge: set Node
 }
 
 fact {no iden & ^edge}
 
 pred binary_tree[n: Node] {
-	#n.edge <= 2
-	all child: n.edge |
+    #n.edge <= 2
+    all child: n.edge |
     // recursive call
-		binary_tree[child]
+        binary_tree[child]
 }
 
 run {some n: Node | binary_tree[n]}
@@ -200,17 +197,18 @@ The recursion depth is treated as a "fact": the analyzer will not look for model
 [TODO figure out who knows this]
 
 ### [A] Unsat Core
-[TODO Is Minisat packaged on windows?]
+
 
  By default Alloy is packaged with [Minisat](http://minisat.se/), which also has an _Unsat Core_. When "MiniSat with Unsat Core" is selected as the solver, the analyzer can isolate which constraints prevent the analyzer from finding a counter/example. See [here](http://alloytools.org/quickguide/unsat.html) for more information.
 
-[TODO we should integrate it into the guide, but this is MVP right now]
+**NOTE:** By default, the Windows version of Alloy does not come with MiniSAT.
+
 
 **WARNING:** The "Core Granularity" option is not strictly increasing in terms of information: a slower setting might, in some circumstances, lead to the core providing _less_ information. Given the following model:
 
 ```alloy
 sig Node {
-	edge: some Node
+    edge: some Node
 }
 
 fact {some Node}
@@ -219,3 +217,4 @@ run {no edge}
 ```
 
 All granularity settings will highlight three formulas _except_  for "expand quantifiers", which will only highlight two. However, all three constraints are required to make the predicate inconsistent.
+

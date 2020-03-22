@@ -8,12 +8,6 @@ Information about relational expressions are found in the [[sets|Sets-and-Relati
 
 [todo link to integer expressions].
 
-### implies - else
-
-When used in conjunction with `else`, `implies` acts as a conditional. `p implies A else B` returns A if p is true and B if p is false. `p` must be a boolean expression.
-
-See below for using `=>` as a constraint.
-
 ### [A] Let
 
 `let` defines a local value for the purposes of the subexpression.
@@ -27,11 +21,19 @@ In the context of the `let` expression `x + y = (A + B) + (C + D)`. `let` is mos
 
 If writing a boolean expression, you may use a [[{}]] instead of `|`.
 
-`let` bindings are not recursive. [Explain what this means]
+`let` bindings are not recursive. A `let` binding may not refer to itself or a future `let` binding.
 
-**WARNING:** As with [[predicate]] parameters, `let` can shadow a global value.
+**WARNING:** As with [[predicate]] parameters, `let` can shadow a global value. You can use the `@`operator to retrieve the global value.
+
+
+## implies - else
+
+When used in conjunction with `else`, `implies` acts as a conditional. `p implies A else B` returns A if p is true and B if p is false. `p` must be a boolean expression.
+
+See below for using `=>` as a constraint.
 
 # Constraints
+
 
 ## Bar expressions
 
@@ -44,7 +46,6 @@ A bar expression is one of the form:
 
 In this context, the expression is true iff `expr` is true.
 
-[TODO I think this is only for quantifiers, might move there]
 
 ## Paragraph expressions
 
@@ -64,7 +65,8 @@ If multiple constraints are surrounded with braces, they are all `and`ed togethe
 
 All constraints can be inverted with `not` or `!`. To say that A is not a subset of B, you can write `A !in B`, `A not in B`, `!(A in B)`, etc.
 
-### Relation Constraints 
+### Relation Constraints
+
 
 #### `=`
 
@@ -94,7 +96,6 @@ In practice, `no` and `some` are considerably more useful than `one` and `lone`.
 
 `disj[A, B]` is the predicate "A and B share no elements in common". Any number of arguments can be used, in which case `disj` is _pairwise-disjoint_. This means that `disj[A, B, C]` is equivalent to `disj[A, B] and disj[B, C] and disj[A, C]`.
 
-
 ### Boolean Constraints
 
 Boolean constraints operate on booleans or predicates. They can be used to create more complex constraints.
@@ -117,9 +118,7 @@ The first three are self-explanatory. The other two are covered below:
 
 `P implies Q` is true if Q is true whenever P is true. If P is true and Q is false, then `P implies Q` is false. If P is false, then `P implies Q` is automatically true.
 
-
-[TODO is more explanation necessary?]
-(Consider the statement `x > 5 implies x > 3`).
+(Consider the statement `x > 5 implies x > 3`. If we pick `x = 4`, then we have `false implies true`).
 
 #### `iff`/`<=>`
 
@@ -196,8 +195,43 @@ all disj x, y: A |
 
 For case (1) we can still select the same element for `x` and `y`; however, the `x != y` clause will be false, making the whole clause true. For case (2), using `disj` in a quantifier means we cannot select the same element for two variables.
 
-[TODO warn about `one` and `lone`]
+**WARNING**: `one` and `lone` behave unintuitively when used in multiple quantifiers. The following two statements are different:
 
-#### Relational Quantifiers
+```alloy
+one f, g: S | P[f, g] -- 1
+one f: S | one g: S | P[f, g] -- 2
+```
 
-TODO
+Constraint (1) is only true if there is _exactly one_ pair f, g that satisfies predicate P. Constraint (2) says that there's exactly one f such that there's exactly one g. The following truth table will satisfy clause (2) _but not_ (1):
+
+ f | g  | P[f, g]
+---|---|----
+ A | B | T
+ A | C | T
+ B | A | T
+ B | C | T
+ C | B | T
+ C | A | F
+  
+As C is the only one where there is _exactly one_ g that satisfies P[C, g]. As a rule of thumb, use only `some` and `all` when writing multiple clauses.
+
+#### [A] Relational Quantifiers
+You can define a `some` quantifier over a relation:
+
+```alloy
+sig Node {
+	edge: set Node
+}
+
+pred has_self_loop {
+	some e: edge | e = ~e
+	
+}
+
+run {
+	has_self_loop
+}
+```
+
+You **cannot** use this `all` or other quantifiers, and you **cannot** use higher-order quantifiers in the [[evaluator]].
+

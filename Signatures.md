@@ -47,7 +47,8 @@ Generating spec:
 
 run {
 one Car
-#Person = 2
+
+# Person = 2
 Registration.owner = Person
 }
 
@@ -118,7 +119,6 @@ This says that every directory either has one parent, _or_ it does not have a pa
 
 ![image](https://user-images.githubusercontent.com/2660212/66503196-63ab4300-ea8c-11e9-916c-15684c25f358.png)
 
-
 #### set
 
 `r: set A` states that there can be any number of A in the relation.
@@ -142,17 +142,15 @@ one servers.User
 
 ![image](https://user-images.githubusercontent.com/2660212/66503559-298e7100-ea8d-11e9-8efa-e486006ac151.png)
 
-
 #### some
 
 `r: some A` states that there is _at least one_  A in the relation.
 
 TODO EXAMPLE
 
-#### [advanced] seq
+#### [A] seq
 
 TODO
-
 
 #### NOTE
 
@@ -165,6 +163,8 @@ Then `r` is set of relations in `A -> B`. See [[sets-and-relations]] for more in
 Different signatures _may_ have relationships with the same name as long as the relationship is not [[ambiguous|child-relations]].
 
 ### [A] disjunct relations
+
+
 ### [A] Multirelations
 ..requires: relations, logic
 
@@ -214,8 +214,17 @@ lone | lone | Each A used at most once, each B used at most once
 Not all multiplicities will have valid models. For example,
 
 ```
-TODO 
+
+sig A {}
+sig B {}
+one sig C {
+  r: A one -> one B
+}
+
+run {} for exactly 3 A, exactly 2 B
 ```
+
+Since `r` must be 1-1, and there's different numbers of A and B sigs, nothing satisfies this model.
 
 ## [A] Signature Multiplicity
 
@@ -229,7 +238,7 @@ some sig Bar {}
 
 By default, signatures have multiplicity `set`, and there may be zero or more in the model. By making the signature `one`, every model will have exactly one atom of that signature. By writing `some`, there will be at least one. By writing `lone`, there will be zero or one.
 
-## Subtypes [what's this called]
+## Subtypes
 
 ..requires:: signatures
 
@@ -248,43 +257,74 @@ sig Actor in Person {}
 
 In this case, any Person can also be a Director, an Actor, both, or neither. [I really don't like this example. TODO change it to something better]
 
+
+#### [A] +
+
+A single inclusive subtype can be defined for many parent signatures. We can do this by using the set union operator on the parent signatures.
+
+
+
+```
+TK make this better
+
+sig A, B {}
+
+sig C in A + B {}
+```
+
+
+
 ### extends
 
-Writing `sig Child extends Parent` creates a subtype, as with `in`. Unlike `in`, though, any Parent atom can only match up to _one_ extension. They may still belong to subset types, via `in` relations.
+Writing `sig Child extends Parent` creates a subtype, as with `in`. Unlike `in`, though, any Parent atom can only match up to _one_ extension. 
 
 
 
 ```alloy
-sig Pet {}
-sig OldPet in Pet {}
+sig Machine {}
 
-sig Dog extends Pet {}
-sig Cat extends Pet {}
+sig Server extends Machine {}
+sig Client extends Machine {}
 ```
 
-In this case, any Pet can also be Dog, a Cat, or neither, but not both. Any Pet, including Dogs and Cats, may or may not be old. [I don't like this example very much]
+In this case, any Machine can also be a Server, a Client, or neither, but not both.
 
 [img]
+
+Something can belong to both `extend` and  `in` subtype.
+
+```alloy
+sig Machine {}
+sig Broken in Machine {}
+
+sig Server extends Machine {}
+sig Client extends Machine {}
+```
+
+A machine can be both a Server and Broken, or a Client and Broken, or none of these things.
+
+#### abstract
 
 If you make a signature `abstract`, then all instances of the signature will be extensions, and there will be no signatures that are still the base.
 
 ```alloy
-abstract sig Pet {}
-sig OldPet in Pet {}
+sig Machine {}
+sig Broken in Machine {}
 
-sig Dog extends Pet {}
-sig Cat extends Pet {}
+sig Server extends Machine {}
+sig Client extends Machine {}
 ```
 
-Here any Pet **must** be either a Dog or a Cat. They still may or may not be old.
+Here any machine **must** be either a Server or a Client. They still may or may not be Broken.
 
 **WARNING:** If there is nothing extending an abstract signature, the abstract is ignored.
 
+**TIP:** You can place multiple signatures on the same line.
 
-##### Tip: Named values [MOVE THIS TO VISUALIZER SECTION??]
-  The model visualizer names atoms like `Atom$0`, `Atom$1`, etc. This can sometimes be hard
+```alloy
+sig Server, Client extends Machine {}
+```
 
-#### [A] +
 
 ### Subtypes and Relationships
 
@@ -320,9 +360,9 @@ sig B in A {
 
 Then all `A` atoms will have the `a` property, while all `B` atoms will have both an `a` property and a `c` property.
 
-**NOTE:** This also applies to implicit facts. If A has an implicit fact, it automatically applies to B.
+**NOTE:** This also applies to [[implicit facts]]. If A has an implicit fact, it automatically applies to B.
 
-It is not possible redefine a relationship. 
+It is not possible redefine a relationship, only to add additional ones. 
 
 <!-- find some way to use these:
 sig A {
@@ -359,6 +399,20 @@ Enums are a special signature.
 enum Time {Morning, Noon, Night}
 ```
 
-[TIP]
+The enum will always have the defined atoms in it. Additionally, the atom will have an [[ordering]]. In this case, Morning will be the first element, Noon the second, and Night will be the third. You can use enums in facts and predicates, but you cannot add additional properties to them.
 
+### TIP: Complex Enums
+
+If you want to use an enumeration with properties, you can emulate this by using it `one` and signature extensions. TODO.
+
+```alloy
+abstract sig Time {}
+
+one sig Morning, Noon, Night extends Time {
+	time: Time
+}
+```
+
+You can also use this to make enumerations without a fixed number of elements, by using `one` instead.
 TODO integer relations
+
